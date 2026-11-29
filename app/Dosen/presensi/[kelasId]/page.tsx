@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import AuthGuard from "@/components/AuthGuard";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
-import { ArrowLeft, CheckCircle2, MapPin, Users, AlertTriangle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, MapPin, Users, AlertTriangle, ClipboardCheck, FileText } from "lucide-react";
 import { attendanceService } from "@/services/attendanceService";
 import { useRealtimeEvents } from "@/hooks/useRealtimeEvents";
 import {
@@ -19,6 +19,8 @@ import {
   AttendanceFilterBar,
   AttendanceStatsCards,
   AttendanceTable,
+  AttendanceTimerModal,
+  ClassAssignmentsPanel,
   CorrectionStatusModal,
   MedicalLetterPreviewModal,
 } from "../components";
@@ -38,7 +40,11 @@ export default function DetailPresensiKelasPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | AttendanceStatus>("all");
 
-  // Modals
+  // Modals & Tabs
+  const [activeTab, setActiveTab] = useState<"presensi" | "tugas">("presensi");
+  const [assignmentRefreshTick, setAssignmentRefreshTick] = useState(0);
+  const [isTimerModalOpen, setIsTimerModalOpen] = useState(false);
+  const [isSavingTimer, setIsSavingTimer] = useState(false);
   const [correctionStudent, setCorrectionStudent] = useState<StudentAttendanceRow | null>(null);
   const [isCorrecting, setIsCorrecting] = useState(false);
   const [previewStudent, setPreviewStudent] = useState<StudentAttendanceRow | null>(null);
@@ -76,9 +82,14 @@ export default function DetailPresensiKelasPage() {
     fetchAttendance();
   }, [fetchAttendance]);
 
-  useRealtimeEvents(["attendance_updated"], ( _eventName, data ) => {
+  useRealtimeEvents(["attendance_updated", "assignment_submitted"], (eventName, data) => {
     if (!data?.classId || Number(data.classId) === kelasId) {
-      fetchAttendance(pertemuan, true);
+      if (eventName === "attendance_updated") {
+        fetchAttendance(pertemuan, true);
+      } else if (eventName === "assignment_submitted") {
+        setAssignmentRefreshTick((prev) => prev + 1);
+        showToast("Mahasiswa baru saja mengumpulkan tugas.");
+      }
     }
   });
 
@@ -109,6 +120,32 @@ export default function DetailPresensiKelasPage() {
       showToast(err?.message || "Gagal mengubah status sesi presensi.");
     } finally {
       setIsTogglingSession(false);
+    }
+  };
+
+  const handleSaveTimer = async (payload: {
+    durationMinutes: number | null;
+    expiresAt: string | null;
+    openSession: boolean;
+  }) => {
+    if (!detail) return;
+    const targetPertemuan = pertemuan || detail.session.pertemuan;
+    try {
+      setIsSavingTimer(true);
+      const res = await attendanceService.updateSessionTimer({
+        classId: kelasId,
+        pertemuan: targetPertemuan,
+        durationMinutes: payload.durationMinutes,
+        expiresAt: payload.expiresAt,
+        isOpen: detail.session.is_open ? true : payload.openSession,
+      });
+      setIsTimerModalOpen(false);
+      showToast(res.message);
+      await fetchAttendance(targetPertemuan, true);
+    } catch (err: any) {
+      showToast(err?.message || "Gagal menyimpan pengaturan waktu presensi.");
+    } finally {
+      setIsSavingTimer(false);
     }
   };
 
@@ -217,6 +254,34 @@ export default function DetailPresensiKelasPage() {
                   <div className="h-12 w-64 bg-slate-100 rounded-xl animate-pulse" />
                 )}
               </div>
+
+              {/* Tab Switcher: Presensi vs Tugas */}
+              <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 self-start md:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("presensi")}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    activeTab === "presensi"
+                      ? "bg-white text-indigo-700 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <ClipboardCheck className="w-3.5 h-3.5" />
+                  <span>Presensi Pertemuan</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("tugas")}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    activeTab === "tugas"
+                      ? "bg-white text-indigo-700 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Tugas & Pengumpulan</span>
+                </button>
+              </div>
             </div>
 
             {isLoading ? (
@@ -235,33 +300,54 @@ export default function DetailPresensiKelasPage() {
                 <p className="text-xs text-slate-500">{errorMsg || "Kelas tidak ditemukan."}</p>
               </div>
             ) : (
-              <>
-                <AttendanceStatsCards stats={detail.stats} />
-
-                <AttendanceFilterBar
-                  pertemuan={detail.session.pertemuan}
-                  onPertemuanChange={handlePertemuanChange}
-                  sessionDate={detail.session.date}
-                  isSessionOpen={detail.session.is_open}
-                  isTogglingSession={isTogglingSession}
-                  onToggleSession={handleToggleSession}
-                  searchQuery={searchQuery}
-                  onSearchChange={setSearchQuery}
-                  statusFilter={statusFilter}
-                  onStatusFilterChange={setStatusFilter}
-                  onRefresh={() => fetchAttendance(detail.session.pertemuan, true)}
-                  isRefreshing={isRefreshing}
+              activeTab === "tugas" ? (
+                <ClassAssignmentsPanel
+                  classId={kelasId}
+                  refreshTrigger={assignmentRefreshTick}
+                  onNotify={showToast}
                 />
+              ) : (
+                <>
+                  <AttendanceStatsCards stats={detail.stats} />
 
-                <AttendanceTable
-                  students={filteredStudents}
-                  onOpenCorrection={(student) => setCorrectionStudent(student)}
-                  onPreviewAttachment={(student) => setPreviewStudent(student)}
-                />
-              </>
+                  <AttendanceFilterBar
+                    pertemuan={detail.session.pertemuan}
+                    onPertemuanChange={handlePertemuanChange}
+                    sessionDate={detail.session.date}
+                    isSessionOpen={detail.session.is_open}
+                    expiresAt={detail.session.expires_at}
+                    isTogglingSession={isTogglingSession}
+                    onToggleSession={handleToggleSession}
+                    onOpenTimerModal={() => setIsTimerModalOpen(true)}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    statusFilter={statusFilter}
+                    onStatusFilterChange={setStatusFilter}
+                    onRefresh={() => fetchAttendance(detail.session.pertemuan, true)}
+                    isRefreshing={isRefreshing}
+                  />
+
+                  <AttendanceTable
+                    students={filteredStudents}
+                    onOpenCorrection={(student) => setCorrectionStudent(student)}
+                    onPreviewAttachment={(student) => setPreviewStudent(student)}
+                  />
+                </>
+              )
             )}
           </main>
         </div>
+
+        <AttendanceTimerModal
+          isOpen={isTimerModalOpen}
+          pertemuan={detail?.session.pertemuan || pertemuan || 1}
+          isSessionOpen={Boolean(detail?.session.is_open)}
+          currentDurationMinutes={detail?.session.duration_minutes}
+          currentExpiresAt={detail?.session.expires_at}
+          isSubmitting={isSavingTimer}
+          onClose={() => setIsTimerModalOpen(false)}
+          onSave={handleSaveTimer}
+        />
 
         <CorrectionStatusModal
           student={correctionStudent}

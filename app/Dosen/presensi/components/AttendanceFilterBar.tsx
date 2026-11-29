@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { Calendar, Radio, Search, RefreshCw, X, Lock, Unlock } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Calendar, Radio, Search, RefreshCw, X, Lock, Unlock, Clock } from "lucide-react";
 import { AttendanceStatus } from "@/types/attendance";
 
 interface AttendanceFilterBarProps {
@@ -9,8 +9,10 @@ interface AttendanceFilterBarProps {
   onPertemuanChange: (pertemuan: number) => void;
   sessionDate: string;
   isSessionOpen: boolean;
+  expiresAt?: string | null;
   isTogglingSession: boolean;
   onToggleSession: () => void;
+  onOpenTimerModal: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   statusFilter: "all" | AttendanceStatus;
@@ -24,8 +26,10 @@ export function AttendanceFilterBar({
   onPertemuanChange,
   sessionDate,
   isSessionOpen,
+  expiresAt,
   isTogglingSession,
   onToggleSession,
+  onOpenTimerModal,
   searchQuery,
   onSearchChange,
   statusFilter,
@@ -33,6 +37,26 @@ export function AttendanceFilterBar({
   onRefresh,
   isRefreshing,
 }: AttendanceFilterBarProps) {
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    if (!isSessionOpen || !expiresAt) return;
+    const timer = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [isSessionOpen, expiresAt]);
+
+  const timerBadgeLabel = (() => {
+    if (!isSessionOpen || !expiresAt) return null;
+    const diff = new Date(expiresAt).getTime() - nowTick;
+    if (diff <= 0) return "Waktu habis";
+    const mins = Math.floor(diff / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    const jam = new Date(expiresAt).toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    return `Tutup ${jam} WIB (${mins}m ${String(secs).padStart(2, "0")}d)`;
+  })();
   const statusOptions: { key: "all" | AttendanceStatus; label: string }[] = [
     { key: "all", label: "Semua" },
     { key: "hadir", label: "Hadir" },
@@ -83,10 +107,27 @@ export function AttendanceFilterBar({
             <Radio className={`w-3 h-3 ${isSessionOpen ? "text-emerald-600 animate-pulse" : "text-slate-400"}`} />
             {isSessionOpen ? "Sesi Mobile Aktif" : "Sesi Mobile Ditutup"}
           </span>
+
+          {timerBadgeLabel && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+              <Clock className="w-3 h-3 text-amber-600" />
+              {timerBadgeLabel}
+            </span>
+          )}
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenTimerModal}
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+            title="Atur durasi atau jam tutup otomatis presensi"
+          >
+            <Clock className="w-3.5 h-3.5 text-amber-600" />
+            <span>Atur Waktu Presensi</span>
+          </button>
+
           <button
             type="button"
             onClick={onRefresh}

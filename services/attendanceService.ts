@@ -1,8 +1,11 @@
 import { apiFetch } from "@/lib/api";
 import {
+  AssignmentSubmissionRow,
   AttendanceSessionInfo,
+  ClassAssignmentItem,
   ClassAttendanceDetailResponse,
   CorrectableStatus,
+  CreateAssignmentPayload,
   LecturerScheduleItem,
 } from "@/types/attendance";
 
@@ -16,12 +19,65 @@ export const attendanceService = {
   async toggleSession(
     classId: number,
     pertemuan: number,
-    isOpen: boolean
+    isOpen: boolean,
+    options?: { durationMinutes?: number | null; expiresAt?: string | null }
   ): Promise<{ message: string; session: AttendanceSessionInfo }> {
     return apiFetch<{ message: string; session: AttendanceSessionInfo }>("/attendances/sessions", {
       method: "POST",
-      body: JSON.stringify({ classId, pertemuan, isOpen }),
+      body: JSON.stringify({
+        classId,
+        pertemuan,
+        isOpen,
+        ...(options?.durationMinutes !== undefined ? { durationMinutes: options.durationMinutes } : {}),
+        ...(options?.expiresAt !== undefined ? { expiresAt: options.expiresAt } : {}),
+      }),
     });
+  },
+
+  /** PATCH Atur Waktu / Durasi Sesi Presensi */
+  async updateSessionTimer(payload: {
+    classId: number;
+    pertemuan: number;
+    durationMinutes?: number | null;
+    expiresAt?: string | null;
+    isOpen?: boolean;
+  }): Promise<{ message: string; session: AttendanceSessionInfo }> {
+    return apiFetch<{ message: string; session: AttendanceSessionInfo }>(
+      "/attendances/sessions/timer",
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /** GET Daftar Tugas Kelas */
+  async getClassAssignments(classId: number): Promise<{ assignments: ClassAssignmentItem[] }> {
+    return apiFetch<{ assignments: ClassAssignmentItem[] }>(`/classes/${classId}/assignments`);
+  },
+
+  /** POST Buat Tugas Baru untuk Kelas */
+  async createAssignment(
+    classId: number,
+    payload: CreateAssignmentPayload
+  ): Promise<{ message: string; assignment: ClassAssignmentItem }> {
+    return apiFetch<{ message: string; assignment: ClassAssignmentItem }>(
+      `/classes/${classId}/assignments`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  /** GET Daftar Pengumpulan Tugas Mahasiswa */
+  async getAssignmentSubmissions(
+    classId: number,
+    assignmentId: number
+  ): Promise<{ assignment: ClassAssignmentItem; submissions: AssignmentSubmissionRow[] }> {
+    return apiFetch<{ assignment: ClassAssignmentItem; submissions: AssignmentSubmissionRow[] }>(
+      `/classes/${classId}/assignments/${assignmentId}/submissions`
+    );
   },
 
   /** GET Daftar Kehadiran Kelas per Pertemuan (sinkron mobile) */

@@ -15,6 +15,8 @@ export interface LecturerScheduleItem {
   is_session_open: boolean;
   active_pertemuan: number | null;
   present_count: number;
+  duration_minutes?: number | null;
+  expires_at?: string | null;
 }
 
 export interface AttendanceSessionInfo {
@@ -22,6 +24,8 @@ export interface AttendanceSessionInfo {
   is_open: boolean;
   opened_at: string | null;
   closed_at: string | null;
+  duration_minutes?: number | null;
+  expires_at?: string | null;
   date: string;
 }
 
@@ -66,5 +70,36 @@ export interface ClassAttendanceDetailResponse {
   session: AttendanceSessionInfo;
   stats: AttendanceStats;
   students: StudentAttendanceRow[];
+}
+
+export interface ClassAssignmentItem {
+  id: number;
+  class_id: number;
+  title: string;
+  description: string;
+  deadline: string;
+  created_at: string;
+  submitted_count: number;
+  total_students: number;
+}
+
+export interface AssignmentSubmissionRow {
+  student_id: number;
+  nim: string;
+  name: string;
+  email: string;
+  prodi: string;
+  submission_id: number | null;
+  file_url: string | null;
+  notes: string | null;
+  submitted_at: string | null;
+  score: number | null;
+  submission_status: "Terkumpul" | "Terlambat" | "Dinilai" | "Belum Mengumpulkan" | "Terlewat";
+}
+
+export interface CreateAssignmentPayload {
+  title: string;
+  description?: string;
+  deadline: string;
 }
 
