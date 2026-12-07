@@ -21,44 +21,13 @@ interface LecturerEvaluationItem {
   isFromBackend?: boolean;
 }
 
-const FALLBACK_EVALUATIONS: LecturerEvaluationItem[] = [
-  {
-    id: 9001,
-    category: "Nilai UAS",
-    studentName: "Rizky Pratama",
-    studentNim: "251234567801",
-    classCode: "IF2408",
-    title: "Koreksi Nilai UAS · Bagian Essay",
-    comment:
-      "Mohon peninjauan ulang nilai UAS nomor 3 dan 4 karena jawaban implementasi algoritma sudah sesuai rubrik namun poin belum terhitung.",
-    status: "pending",
-    createdAt: "2024-10-24T09:15:00Z",
-  },
-  {
-    id: 9002,
-    category: "Nilai UTS",
-    studentName: "Nadia Putri",
-    studentNim: "251234567814",
-    classCode: "IF301",
-    title: "Koreksi Nilai UTS · Studi Kasus",
-    comment:
-      "Nilai UTS di portal masih 68, padahal pada lembar koreksi kelas tertulis 82 setelah perbaikan diagram UML.",
-    status: "pending",
-    createdAt: "2024-10-23T14:30:00Z",
-  },
-  {
-    id: 9003,
-    category: "Kelalaian Dosen",
-    studentName: "Bagas Saputra",
-    studentNim: "251234567822",
-    classCode: "IF202",
-    title: "Laporan Kelalaian · Jadwal & Input Nilai",
-    comment:
-      "Perkuliahan minggu ke-6 dimulai terlambat 40 menit tanpa pemberitahuan sebelumnya dan rekap nilai tugas 2 belum diunggah hingga batas waktu.",
-    status: "pending",
-    createdAt: "2024-10-22T11:00:00Z",
-  },
-];
+function parseBackendDate(value: string): Date {
+  const raw = (value || "").trim();
+  if (!raw) return new Date();
+  const hasTz = /(Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+  const normalized = hasTz ? raw : `${raw.replace(" ", "T")}Z`;
+  return new Date(normalized);
+}
 
 function detectCategory(component: string, reason: string): EvaluationItemCategory {
   const combined = `${component} ${reason}`.toLowerCase();
@@ -80,7 +49,7 @@ interface LecturerEvaluationCardProps {
 }
 
 export function LecturerEvaluationCard({ classes }: LecturerEvaluationCardProps) {
-  const [evaluations, setEvaluations] = useState<LecturerEvaluationItem[]>(FALLBACK_EVALUATIONS);
+  const [evaluations, setEvaluations] = useState<LecturerEvaluationItem[]>([]);
   const [selectedItem, setSelectedItem] = useState<LecturerEvaluationItem | null>(null);
   const [responseText, setResponseText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -115,11 +84,14 @@ export function LecturerEvaluationCard({ classes }: LecturerEvaluationCardProps)
           }
         });
 
-        if (!cancelled && mapped.length > 0) {
-          setEvaluations([...mapped, ...FALLBACK_EVALUATIONS]);
+        if (!cancelled) {
+          mapped.sort(
+            (a, b) => parseBackendDate(b.createdAt).getTime() - parseBackendDate(a.createdAt).getTime()
+          );
+          setEvaluations(mapped);
         }
       } catch {
-        // Keep fallback evaluations on network error
+        // Keep empty list on network error
       }
     };
 
@@ -284,10 +256,12 @@ export function LecturerEvaluationCard({ classes }: LecturerEvaluationCardProps)
                 </span>
                 <span className="flex items-center gap-1 text-[11px] text-slate-400">
                   <Clock className="w-3 h-3" />
-                  {new Date(selectedItem.createdAt).toLocaleDateString("id-ID", {
+                  {parseBackendDate(selectedItem.createdAt).toLocaleString("id-ID", {
                     day: "numeric",
                     month: "short",
                     year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
                   })}
                 </span>
               </div>

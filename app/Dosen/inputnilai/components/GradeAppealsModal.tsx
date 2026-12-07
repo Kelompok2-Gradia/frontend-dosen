@@ -128,7 +128,11 @@ export function GradeAppealsModal({
                     <div className="flex items-center gap-1 text-[11px] text-slate-400 shrink-0">
                       <Clock className="w-3 h-3" />
                       <span>
-                        {new Date(appeal.created_at).toLocaleDateString("id-ID", {
+                        {new Date(
+                          /(Z|[+-]\d{2}:?\d{2})$/i.test(appeal.created_at)
+                            ? appeal.created_at
+                            : `${appeal.created_at.replace(" ", "T")}Z`
+                        ).toLocaleString("id-ID", {
                           day: "numeric",
                           month: "short",
                           hour: "2-digit",
