@@ -7,6 +7,7 @@ import {
   GradeStudent,
   GradeResult,
   FilterTab,
+  QuestionGradeItem,
   ScoreField,
   StudentStatus,
   WeightConfig,
@@ -120,6 +121,7 @@ export function useInputNilai() {
             uas: g.uas,
             aiFeedback: g.ai_feedback || "",
             status: (g.status as StudentStatus) || "Belum lengkap",
+            questionItems: g.question_items || { tugas: [], uts: [], uas: [] },
           }));
           setStudents(mapped);
         }
@@ -316,6 +318,30 @@ export function useInputNilai() {
     };
   }, [students, weights]);
 
+  const handleSaveQuestionItems = async (
+    enrollmentId: number,
+    component: ScoreField,
+    items: QuestionGradeItem[],
+    syncComponentScore = true
+  ) => {
+    if (!activeClassId) return;
+    try {
+      const res = await gradeService.saveQuestionItems(
+        activeClassId,
+        enrollmentId,
+        component,
+        items,
+        syncComponentScore
+      );
+      notify("Rincian nilai per soal berhasil disimpan!");
+      loadGradesForClass(activeClassId);
+      return res;
+    } catch (err: any) {
+      notify("Gagal menyimpan rincian soal: " + (err.message || "Terjadi kesalahan"));
+      throw err;
+    }
+  };
+
   return {
     classes,
     activeClassId,
@@ -327,6 +353,7 @@ export function useInputNilai() {
     applyPresetWeights,
     loadGradesForClass,
     handleSaveGrades,
+    handleSaveQuestionItems,
     activeTab,
     setActiveTab,
     searchQuery,

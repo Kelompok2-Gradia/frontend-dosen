@@ -1,7 +1,7 @@
 "use client";
 
 import React, { type ChangeEvent } from "react";
-import { CheckCircle2, AlertCircle, Clock, SearchX } from "lucide-react";
+import { CheckCircle2, AlertCircle, Clock, SearchX, ListChecks } from "lucide-react";
 import { GradeStudent, GradeResult, ScoreField, WeightConfig } from "@/types/grade";
 
 interface GradeTableProps {
@@ -11,6 +11,7 @@ interface GradeTableProps {
   onSelectAll?: (e: ChangeEvent<HTMLInputElement>) => void;
   onSelectOne: (id: number) => void;
   onScoreChange: (id: number, field: ScoreField, val: string) => void;
+  onOpenQuestionItems?: (student: GradeStudent) => void;
   calculateFinalGrade: (t: number | null, u: number | null, a: number | null) => GradeResult;
 }
 
@@ -20,6 +21,7 @@ export function GradeTable({
   weights,
   onSelectOne,
   onScoreChange,
+  onOpenQuestionItems,
   calculateFinalGrade,
 }: GradeTableProps) {
 
@@ -78,12 +80,13 @@ export function GradeTable({
               <th className="py-3 px-3 text-center w-28">Nilai Akhir</th>
               <th className="py-3 px-3 text-center w-20">Huruf</th>
               <th className="py-3 px-4 text-center w-36">Status</th>
+              <th className="py-3 px-3 text-center w-28">Rincian</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {students.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-14 text-center">
+                <td colSpan={8} className="py-14 text-center">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <SearchX className="w-8 h-8 text-slate-300" />
                     <p className="text-sm font-semibold text-slate-600">Tidak ada data mahasiswa</p>
@@ -212,6 +215,30 @@ export function GradeTable({
                         {s.status === "Belum lengkap" && <Clock className="w-3 h-3 text-amber-600" />}
                         <span>{s.status}</span>
                       </span>
+                    </td>
+
+                    {/* Rincian Per Soal */}
+                    <td className="py-3 px-3 text-center">
+                      {(() => {
+                        const totalItems =
+                          (s.questionItems?.tugas?.length ?? 0) +
+                          (s.questionItems?.uts?.length ?? 0) +
+                          (s.questionItems?.uas?.length ?? 0);
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => onOpenQuestionItems?.(s)}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-all cursor-pointer ${
+                              totalItems > 0
+                                ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+                                : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                            }`}
+                          >
+                            <ListChecks className="w-3.5 h-3.5" />
+                            <span>{totalItems > 0 ? `${totalItems} Soal` : "Atur"}</span>
+                          </button>
+                        );
+                      })()}
                     </td>
                   </tr>
                 );

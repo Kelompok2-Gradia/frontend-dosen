@@ -5,6 +5,23 @@ export type StudentStatus =
 
 export type ScoreField = "tugas" | "uts" | "uas";
 
+export interface QuestionGradeItem {
+  id?: number;
+  enrollment_id?: number;
+  component?: ScoreField;
+  question_number: number;
+  question_title: string;
+  score: number;
+  max_score: number;
+  comment?: string;
+}
+
+export interface QuestionItemsByComponent {
+  tugas: QuestionGradeItem[];
+  uts: QuestionGradeItem[];
+  uas: QuestionGradeItem[];
+}
+
 export interface GradeStudent {
   id: number;
   nim: string;
@@ -16,6 +33,7 @@ export interface GradeStudent {
   uas: number | null;
   aiFeedback: string;
   status: StudentStatus;
+  questionItems?: QuestionItemsByComponent;
 }
 
 export interface GradeResult {

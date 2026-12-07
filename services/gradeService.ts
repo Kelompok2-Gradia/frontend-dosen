@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api";
-import { WeightConfig } from "@/types/grade";
+import { QuestionGradeItem, ScoreField, WeightConfig } from "@/types/grade";
 
 export interface GradeItemPayload {
   enrollment_id?: number;
@@ -34,5 +34,26 @@ export const gradeService = {
       method: "PATCH",
       body: JSON.stringify({ status, lecturer_response: response }),
     });
+  },
+
+  async saveQuestionItems(
+    classId: number,
+    enrollmentId: number,
+    component: ScoreField,
+    items: QuestionGradeItem[],
+    syncComponentScore = true
+  ) {
+    return apiFetch<{ message: string; componentScore: number | null; items: QuestionGradeItem[] }>(
+      `/grades/${classId}/question-items`,
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          enrollmentId,
+          component,
+          items,
+          syncComponentScore,
+        }),
+      }
+    );
   },
 };

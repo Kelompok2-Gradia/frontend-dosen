@@ -6,11 +6,12 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import { CheckCircle2, Save, X } from "lucide-react";
 import { useInputNilai } from "@/hooks/useInputNilai";
-import { ScoreField } from "@/types/grade";
+import { GradeStudent, ScoreField } from "@/types/grade";
 import {
   GradeClassHeader,
   GradeFilterTabs,
   GradeTable,
+  QuestionItemsModal,
   WeightSettingsModal,
 } from "./components";
 
@@ -20,6 +21,7 @@ export default function InputNilaiPage() {
     activeClassId,
     loadGradesForClass,
     handleSaveGrades,
+    handleSaveQuestionItems,
     weights,
     totalWeight,
     isWeightValid,
@@ -46,6 +48,9 @@ export default function InputNilaiPage() {
 
   // Weight Settings Modal State
   const [isWeightSettingsOpen, setIsWeightSettingsOpen] = useState(false);
+
+  // Per-question breakdown modal state
+  const [questionModalStudent, setQuestionModalStudent] = useState<GradeStudent | null>(null);
 
   // Bulk Quick Fill State
   const [isQuickFillOpen, setIsQuickFillOpen] = useState(false);
@@ -108,6 +113,7 @@ export default function InputNilaiPage() {
               onSelectAll={handleSelectAll}
               onSelectOne={handleSelectOne}
               onScoreChange={handleScoreChange}
+              onOpenQuestionItems={(student) => setQuestionModalStudent(student)}
               calculateFinalGrade={calculateFinalGrade}
             />
 
@@ -204,6 +210,13 @@ export default function InputNilaiPage() {
             </div>
           </div>
         )}
+
+        <QuestionItemsModal
+          student={questionModalStudent}
+          isOpen={questionModalStudent !== null}
+          onClose={() => setQuestionModalStudent(null)}
+          onSave={handleSaveQuestionItems}
+        />
       </div>
     </AuthGuard>
   );
