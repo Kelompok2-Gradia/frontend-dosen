@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Calendar, Radio, Search, RefreshCw, X, Lock, Unlock, Clock } from "lucide-react";
+import { Radio, Search, RefreshCw, X, Lock, Unlock, Clock } from "lucide-react";
 import { AttendanceStatus } from "@/types/attendance";
 
 interface AttendanceFilterBarProps {
   pertemuan: number;
   onPertemuanChange: (pertemuan: number) => void;
-  sessionDate: string;
   isSessionOpen: boolean;
   expiresAt?: string | null;
   isTogglingSession: boolean;
@@ -24,7 +23,6 @@ interface AttendanceFilterBarProps {
 export function AttendanceFilterBar({
   pertemuan,
   onPertemuanChange,
-  sessionDate,
   isSessionOpen,
   expiresAt,
   isTogglingSession,
@@ -68,7 +66,7 @@ export function AttendanceFilterBar({
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
-      {/* Row 1: Pertemuan, Tanggal, Aksi Sesi Mobile */}
+      {/* Row 1: Pertemuan, Status Sesi, Aksi Sesi Mobile */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Pertemuan Selector */}
@@ -89,12 +87,6 @@ export function AttendanceFilterBar({
               ))}
             </select>
           </div>
-
-          {/* Date Pill */}
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-xl">
-            <Calendar className="w-3.5 h-3.5" />
-            {sessionDate || "Hari Ini"}
-          </span>
 
           {/* Live Status Pill */}
           <span

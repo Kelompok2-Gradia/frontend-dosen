@@ -260,11 +260,10 @@ export default function DetailPresensiKelasPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("presensi")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    activeTab === "presensi"
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${activeTab === "presensi"
                       ? "bg-white text-indigo-700 shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
-                  }`}
+                    }`}
                 >
                   <ClipboardCheck className="w-3.5 h-3.5" />
                   <span>Presensi Pertemuan</span>
@@ -272,11 +271,10 @@ export default function DetailPresensiKelasPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("tugas")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    activeTab === "tugas"
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${activeTab === "tugas"
                       ? "bg-white text-indigo-700 shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
-                  }`}
+                    }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Tugas & Pengumpulan</span>
@@ -313,7 +311,6 @@ export default function DetailPresensiKelasPage() {
                   <AttendanceFilterBar
                     pertemuan={detail.session.pertemuan}
                     onPertemuanChange={handlePertemuanChange}
-                    sessionDate={detail.session.date}
                     isSessionOpen={detail.session.is_open}
                     expiresAt={detail.session.expires_at}
                     isTogglingSession={isTogglingSession}
