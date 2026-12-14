@@ -9,7 +9,10 @@ export function useRealtimeEvents(
   onEvent: (eventName: string, data: Record<string, any>) => void
 ) {
   const onEventRef = useRef(onEvent);
-  onEventRef.current = onEvent;
+
+  useEffect(() => {
+    onEventRef.current = onEvent;
+  }, [onEvent]);
 
   const eventKey = eventNames.join(",");
 

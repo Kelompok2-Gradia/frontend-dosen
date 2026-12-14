@@ -98,6 +98,24 @@ export function useAdminClasses() {
 
   const [pendingManageId, setPendingManageId] = useState<number | null>(null);
 
+  // Student management handlers
+  const openManageStudents = async (c: CampusClassData) => {
+    setManagingClass(c);
+    setLoadingStudents(true);
+    setNewNim("");
+    setNewName("");
+    setSelectedMasterStudentId("");
+
+    try {
+      const res = await apiFetch(`/admin/classes/${c.id}/students`);
+      if (res.students) setClassStudents(res.students);
+    } catch (err: any) {
+      notify("Gagal memuat mahasiswa kelas: " + err.message, "error");
+    } finally {
+      setLoadingStudents(false);
+    }
+  };
+
   useEffect(() => {
     fetchCampusClasses();
     fetchLecturersAndStudents();
@@ -195,24 +213,6 @@ export function useAdminClasses() {
       fetchCampusClasses();
     } catch (err: any) {
       notify("Gagal menghapus kelas: " + err.message, "error");
-    }
-  };
-
-  // Student management handlers
-  const openManageStudents = async (c: CampusClassData) => {
-    setManagingClass(c);
-    setLoadingStudents(true);
-    setNewNim("");
-    setNewName("");
-    setSelectedMasterStudentId("");
-
-    try {
-      const res = await apiFetch(`/admin/classes/${c.id}/students`);
-      if (res.students) setClassStudents(res.students);
-    } catch (err: any) {
-      notify("Gagal memuat mahasiswa kelas: " + err.message, "error");
-    } finally {
-      setLoadingStudents(false);
     }
   };
 

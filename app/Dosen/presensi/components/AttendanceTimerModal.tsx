@@ -43,6 +43,7 @@ export function AttendanceTimerModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    setNowTick(Date.now());
     if (currentExpiresAt) {
       const dt = new Date(currentExpiresAt);
       if (!isNaN(dt.getTime())) {
@@ -84,7 +85,7 @@ export function AttendanceTimerModal({
   const previewClosingLabel = useMemo(() => {
     if (mode === "preset") {
       if (selectedMinutes === null) return "Ditutup manual oleh dosen";
-      const target = new Date(Date.now() + selectedMinutes * 60000);
+      const target = new Date(nowTick + selectedMinutes * 60000);
       return `Berakhir pukul ${target.toLocaleTimeString("id-ID", {
         hour: "2-digit",
         minute: "2-digit",
@@ -92,7 +93,7 @@ export function AttendanceTimerModal({
     }
     if (!customTime) return "Pilih jam selesai presensi";
     return `Berakhir pukul ${customTime} WIB`;
-  }, [mode, selectedMinutes, customTime]);
+  }, [mode, selectedMinutes, customTime, nowTick]);
 
   if (!isOpen) return null;
 
