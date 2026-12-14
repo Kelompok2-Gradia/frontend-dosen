@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Clock, X, Timer, CheckCircle2, Infinity as InfinityIcon, CalendarClock } from "lucide-react";
+import { Clock, X, Timer, Unlock, Infinity as InfinityIcon, CalendarClock } from "lucide-react";
 
 interface AttendanceTimerModalProps {
   isOpen: boolean;
@@ -14,7 +14,6 @@ interface AttendanceTimerModalProps {
   onSave: (payload: {
     durationMinutes: number | null;
     expiresAt: string | null;
-    openSession: boolean;
   }) => Promise<void>;
 }
 
@@ -40,12 +39,10 @@ export function AttendanceTimerModal({
   const [mode, setMode] = useState<"preset" | "custom">("preset");
   const [selectedMinutes, setSelectedMinutes] = useState<number | null>(30);
   const [customTime, setCustomTime] = useState<string>("");
-  const [openSession, setOpenSession] = useState<boolean>(true);
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
 
   useEffect(() => {
     if (!isOpen) return;
-    setOpenSession(true);
     if (currentExpiresAt) {
       const dt = new Date(currentExpiresAt);
       if (!isNaN(dt.getTime())) {
@@ -105,7 +102,6 @@ export function AttendanceTimerModal({
       await onSave({
         durationMinutes: selectedMinutes,
         expiresAt: null,
-        openSession,
       });
       return;
     }
@@ -121,7 +117,6 @@ export function AttendanceTimerModal({
     await onSave({
       durationMinutes: null,
       expiresAt: target.toISOString(),
-      openSession,
     });
   };
 
@@ -137,7 +132,7 @@ export function AttendanceTimerModal({
             <div>
               <h3 className="text-sm font-bold leading-tight">Atur Waktu Presensi</h3>
               <p className="text-[11px] text-indigo-100">
-                Pertemuan {pertemuan} • Sinkronisasi Otomatis ke Mobile
+                Pertemuan {pertemuan} • Atur durasi sebelum membuka sesi mobile
               </p>
             </div>
           </div>
@@ -253,21 +248,6 @@ export function AttendanceTimerModal({
             <span className="font-bold text-slate-800">{previewClosingLabel}</span>
           </div>
 
-          {/* Auto Open Toggle */}
-          {!isSessionOpen && (
-            <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={openSession}
-                onChange={(e) => setOpenSession(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-              />
-              <span className="text-xs font-medium text-indigo-950">
-                Langsung buka sesi presensi mobile sekarang
-              </span>
-            </label>
-          )}
-
           {/* Footer Buttons */}
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
             <button
@@ -283,8 +263,8 @@ export function AttendanceTimerModal({
               disabled={isSubmitting}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-60"
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>{isSubmitting ? "Menyimpan..." : "Terapkan Waktu Presensi"}</span>
+              <Unlock className="w-3.5 h-3.5" />
+              <span>{isSubmitting ? "Membuka Sesi..." : "Buka Sesi Presensi"}</span>
             </button>
           </div>
         </form>

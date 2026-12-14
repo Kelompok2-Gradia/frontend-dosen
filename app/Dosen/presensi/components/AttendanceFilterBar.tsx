@@ -11,7 +11,6 @@ interface AttendanceFilterBarProps {
   expiresAt?: string | null;
   isTogglingSession: boolean;
   onToggleSession: () => void;
-  onOpenTimerModal: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   statusFilter: "all" | AttendanceStatus;
@@ -27,7 +26,6 @@ export function AttendanceFilterBar({
   expiresAt,
   isTogglingSession,
   onToggleSession,
-  onOpenTimerModal,
   searchQuery,
   onSearchChange,
   statusFilter,
@@ -109,22 +107,12 @@ export function AttendanceFilterBar({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenTimerModal}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold transition-all cursor-pointer"
-            title="Atur durasi atau jam tutup otomatis presensi"
-          >
-            <Clock className="w-3.5 h-3.5 text-amber-600" />
-            <span>Atur Waktu Presensi</span>
-          </button>
-
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold transition-all cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer disabled:opacity-60"
             title="Segarkan data real-time dari mobile"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-indigo-600" : ""}`} />
@@ -135,7 +123,7 @@ export function AttendanceFilterBar({
             type="button"
             onClick={onToggleSession}
             disabled={isTogglingSession}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all shadow-2xs cursor-pointer disabled:opacity-60 active:scale-[0.98] ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all shadow-2xs cursor-pointer disabled:opacity-60 active:scale-[0.98] ${
               isSessionOpen
                 ? "bg-rose-600 hover:bg-rose-700 text-white"
                 : "bg-indigo-600 hover:bg-indigo-700 text-white"
@@ -143,12 +131,12 @@ export function AttendanceFilterBar({
           >
             {isSessionOpen ? (
               <>
-                <Lock className="w-3.5 h-3.5" />
+                <Lock className="w-3.5 h-3.5 shrink-0" />
                 <span>{isTogglingSession ? "Memproses..." : "Tutup Sesi Presensi"}</span>
               </>
             ) : (
               <>
-                <Unlock className="w-3.5 h-3.5" />
+                <Unlock className="w-3.5 h-3.5 shrink-0" />
                 <span>{isTogglingSession ? "Memproses..." : "Buka Sesi Presensi Mobile"}</span>
               </>
             )}

@@ -109,15 +109,19 @@ export default function DetailPresensiKelasPage() {
 
   const handleToggleSession = async () => {
     if (!detail) return;
+    if (!detail.session.is_open) {
+      setIsTimerModalOpen(true);
+      return;
+    }
+
     const targetPertemuan = pertemuan || detail.session.pertemuan;
-    const nextOpen = !detail.session.is_open;
     try {
       setIsTogglingSession(true);
-      const res = await attendanceService.toggleSession(kelasId, targetPertemuan, nextOpen);
+      const res = await attendanceService.toggleSession(kelasId, targetPertemuan, false);
       showToast(res.message);
       await fetchAttendance(targetPertemuan, true);
     } catch (err: any) {
-      showToast(err?.message || "Gagal mengubah status sesi presensi.");
+      showToast(err?.message || "Gagal menutup sesi presensi.");
     } finally {
       setIsTogglingSession(false);
     }
@@ -126,24 +130,20 @@ export default function DetailPresensiKelasPage() {
   const handleSaveTimer = async (payload: {
     durationMinutes: number | null;
     expiresAt: string | null;
-    openSession: boolean;
   }) => {
     if (!detail) return;
     const targetPertemuan = pertemuan || detail.session.pertemuan;
     try {
       setIsSavingTimer(true);
-      const res = await attendanceService.updateSessionTimer({
-        classId: kelasId,
-        pertemuan: targetPertemuan,
+      const res = await attendanceService.toggleSession(kelasId, targetPertemuan, true, {
         durationMinutes: payload.durationMinutes,
         expiresAt: payload.expiresAt,
-        isOpen: detail.session.is_open ? true : payload.openSession,
       });
       setIsTimerModalOpen(false);
       showToast(res.message);
       await fetchAttendance(targetPertemuan, true);
     } catch (err: any) {
-      showToast(err?.message || "Gagal menyimpan pengaturan waktu presensi.");
+      showToast(err?.message || "Gagal menyimpan waktu dan membuka sesi presensi.");
     } finally {
       setIsSavingTimer(false);
     }
@@ -315,7 +315,6 @@ export default function DetailPresensiKelasPage() {
                     expiresAt={detail.session.expires_at}
                     isTogglingSession={isTogglingSession}
                     onToggleSession={handleToggleSession}
-                    onOpenTimerModal={() => setIsTimerModalOpen(true)}
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
                     statusFilter={statusFilter}
