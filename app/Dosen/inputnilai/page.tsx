@@ -8,6 +8,7 @@ import { CheckCircle2, Save, X } from "lucide-react";
 import { useInputNilai } from "@/hooks/useInputNilai";
 import { GradeStudent, ScoreField } from "@/types/grade";
 import {
+  GradeAppealsModal,
   GradeClassHeader,
   GradeFilterTabs,
   GradeTable,
@@ -19,9 +20,11 @@ export default function InputNilaiPage() {
   const {
     classes,
     activeClassId,
+    appeals,
     loadGradesForClass,
     handleSaveGrades,
     handleSaveQuestionItems,
+    handleUpdateAppeal,
     weights,
     totalWeight,
     isWeightValid,
@@ -51,6 +54,10 @@ export default function InputNilaiPage() {
 
   // Per-question breakdown modal state
   const [questionModalStudent, setQuestionModalStudent] = useState<GradeStudent | null>(null);
+
+  // Grade appeals modal state
+  const [isAppealsOpen, setIsAppealsOpen] = useState(false);
+  const pendingAppealsCount = appeals.filter((a) => a.status === "pending").length;
 
   // Bulk Quick Fill State
   const [isQuickFillOpen, setIsQuickFillOpen] = useState(false);
@@ -90,6 +97,8 @@ export default function InputNilaiPage() {
               activeClassId={activeClassId}
               onClassChange={loadGradesForClass}
               onOpenWeightSettings={() => setIsWeightSettingsOpen(true)}
+              onOpenAppeals={() => setIsAppealsOpen(true)}
+              pendingAppealsCount={pendingAppealsCount}
               isWeightValid={isWeightValid}
               totalWeight={totalWeight}
             />
@@ -216,6 +225,13 @@ export default function InputNilaiPage() {
           isOpen={questionModalStudent !== null}
           onClose={() => setQuestionModalStudent(null)}
           onSave={handleSaveQuestionItems}
+        />
+
+        <GradeAppealsModal
+          isOpen={isAppealsOpen}
+          onClose={() => setIsAppealsOpen(false)}
+          appeals={appeals}
+          onUpdateStatus={handleUpdateAppeal}
         />
       </div>
     </AuthGuard>

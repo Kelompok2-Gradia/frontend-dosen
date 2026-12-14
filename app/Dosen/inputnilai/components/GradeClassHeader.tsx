@@ -1,13 +1,15 @@
 "use client";
 
 import React from "react";
-import { BookOpen, Sliders, AlertTriangle } from "lucide-react";
+import { BookOpen, Sliders, AlertTriangle, MessageSquare } from "lucide-react";
 
 interface GradeClassHeaderProps {
   classes: any[];
   activeClassId: number | null;
   onClassChange: (classId: number) => void;
   onOpenWeightSettings?: () => void;
+  onOpenAppeals?: () => void;
+  pendingAppealsCount?: number;
   isWeightValid?: boolean;
   totalWeight?: number;
 }
@@ -17,6 +19,8 @@ export function GradeClassHeader({
   activeClassId,
   onClassChange,
   onOpenWeightSettings,
+  onOpenAppeals,
+  pendingAppealsCount = 0,
   isWeightValid = true,
   totalWeight = 100,
 }: GradeClassHeaderProps) {
@@ -53,6 +57,21 @@ export function GradeClassHeader({
             )}
           </select>
         </div>
+
+        {/* Koreksi Nilai Mahasiswa */}
+        <button
+          type="button"
+          onClick={onOpenAppeals}
+          className="relative flex items-center gap-1.5 px-3.5 py-2 font-semibold rounded-xl transition-all shadow-2xs text-xs border bg-slate-50 hover:bg-slate-100/80 text-slate-700 border-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <MessageSquare className="w-3.5 h-3.5 text-indigo-600" />
+          <span>Koreksi Nilai</span>
+          {pendingAppealsCount > 0 && (
+            <span className="bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold ml-0.5">
+              {pendingAppealsCount}
+            </span>
+          )}
+        </button>
 
         {/* Atur Bobot Nilai */}
         <button

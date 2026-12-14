@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { gradeService } from "@/services/gradeService";
 import { apiFetch } from "@/lib/api";
 import {
+  GradeAppeal,
   GradeStudent,
   GradeResult,
   FilterTab,
@@ -37,6 +38,7 @@ export function useInputNilai() {
   const [showToast, setShowToast] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>("");
   const [isSaving, setIsSaving] = useState(false);
+  const [appeals, setAppeals] = useState<GradeAppeal[]>([]);
 
   const notify = (msg: string) => {
     setToastMessage(msg);
@@ -129,6 +131,15 @@ export function useInputNilai() {
       .catch((err) => {
         console.warn("Gagal memuat rekap nilai:", err.message);
         notify("Gagal memuat data nilai kelas.");
+      });
+
+    gradeService
+      .getAppealsByClass(classId)
+      .then((res) => {
+        setAppeals(Array.isArray(res.appeals) ? res.appeals : []);
+      })
+      .catch(() => {
+        setAppeals([]);
       });
   };
 
@@ -342,10 +353,33 @@ export function useInputNilai() {
     }
   };
 
+  const handleUpdateAppeal = async (
+    appealId: number,
+    status: "approved" | "rejected",
+    response?: string
+  ) => {
+    try {
+      await gradeService.updateAppeal(appealId, status, response);
+      notify(
+        status === "approved"
+          ? "Pengajuan koreksi nilai disetujui."
+          : "Pengajuan koreksi nilai ditolak."
+      );
+      if (activeClassId) {
+        const res = await gradeService.getAppealsByClass(activeClassId);
+        setAppeals(Array.isArray(res.appeals) ? res.appeals : []);
+      }
+    } catch (err: any) {
+      notify("Gagal memperbarui koreksi nilai: " + (err.message || "Terjadi kesalahan"));
+      throw err;
+    }
+  };
+
   return {
     classes,
     activeClassId,
     students,
+    appeals,
     weights,
     totalWeight,
     isWeightValid,
@@ -354,6 +388,7 @@ export function useInputNilai() {
     loadGradesForClass,
     handleSaveGrades,
     handleSaveQuestionItems,
+    handleUpdateAppeal,
     activeTab,
     setActiveTab,
     searchQuery,

@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle, Clock, MessageSquareWarning, X, XCircle } f
 import { TeachingClass } from "@/types/dashboard";
 import { gradeService } from "@/services/gradeService";
 
-type EvaluationItemCategory = "Nilai UAS" | "Nilai UTS" | "Kelalaian Dosen";
+type EvaluationItemCategory = "Nilai Tugas" | "Nilai UTS" | "Nilai UAS" | "Kelalaian Dosen";
 
 interface LecturerEvaluationItem {
   id: number;
@@ -31,8 +31,9 @@ function parseBackendDate(value: string): Date {
 
 function detectCategory(component: string, reason: string): EvaluationItemCategory {
   const combined = `${component} ${reason}`.toLowerCase();
-  if (combined.includes("uas")) return "Nilai UAS";
+  if (combined.includes("tugas")) return "Nilai Tugas";
   if (combined.includes("uts")) return "Nilai UTS";
+  if (combined.includes("uas")) return "Nilai UAS";
   if (
     combined.includes("lalai") ||
     combined.includes("kelalaian") ||
@@ -41,7 +42,7 @@ function detectCategory(component: string, reason: string): EvaluationItemCatego
   ) {
     return "Kelalaian Dosen";
   }
-  return "Nilai UAS";
+  return "Nilai Tugas";
 }
 
 interface LecturerEvaluationCardProps {
@@ -129,6 +130,8 @@ export function LecturerEvaluationCard({ classes }: LecturerEvaluationCardProps)
 
   const categoryBadgeStyle = (category: EvaluationItemCategory) => {
     switch (category) {
+      case "Nilai Tugas":
+        return "bg-emerald-50 text-emerald-700 border-emerald-100";
       case "Nilai UAS":
         return "bg-indigo-50 text-indigo-700 border-indigo-100";
       case "Nilai UTS":
