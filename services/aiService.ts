@@ -18,9 +18,17 @@ export interface AIAnalysisResponse {
 
 export const aiService = {
   async generateAnalysis(payload: AIAnalysisPayload): Promise<AIAnalysisResponse> {
-    return apiFetch<AIAnalysisResponse>("/ai/analyze", {
+    return apiFetch<AIAnalysisResponse>("/ai/feedback", {
       method: "POST",
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        classSummary: {
+          className: payload.className,
+          totalStudents: payload.totalStudents,
+          avgScore: payload.avgScore,
+          passRate: payload.passRate,
+          remedialCount: payload.remedialCount,
+        },
+      }),
     });
   },
 

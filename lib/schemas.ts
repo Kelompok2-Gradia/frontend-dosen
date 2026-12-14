@@ -109,7 +109,7 @@ export const studentSchema = zfd.formData({
       .min(2, "Program studi wajib diisi.")
   ),
   status: zfd.text(
-    z.enum(["Aktif", "Cuti"]).default("Aktif")
+    z.enum(["Aktif", "Cuti", "Nonaktif"]).default("Aktif")
   ),
 });
 
@@ -190,7 +190,7 @@ export const adminStudentSchema = zfd.formData({
       .trim()
       .min(2, "Program studi wajib dipilih/diisi.")
   ),
-  status: zfd.text(z.enum(["Aktif", "Cuti"]).default("Aktif")),
+  status: zfd.text(z.enum(["Aktif", "Cuti", "Nonaktif"]).default("Aktif")),
 });
 
 export type AdminStudentInput = z.infer<typeof adminStudentSchema>;

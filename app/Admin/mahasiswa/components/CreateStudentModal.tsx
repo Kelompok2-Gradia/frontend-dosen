@@ -147,6 +147,11 @@ export function CreateStudentModal({
                   </option>
                 ))}
               </select>
+              {getFieldError("prodi") && (
+                <span className="text-[10px] text-rose-500 font-semibold block mt-1">
+                  ⚠️ {getFieldError("prodi")}
+                </span>
+              )}
             </div>
 
             <div>
@@ -161,7 +166,13 @@ export function CreateStudentModal({
               >
                 <option value="Aktif">Aktif</option>
                 <option value="Cuti">Cuti</option>
+                <option value="Nonaktif">Nonaktif</option>
               </select>
+              {getFieldError("status") && (
+                <span className="text-[10px] text-rose-500 font-semibold block mt-1">
+                  ⚠️ {getFieldError("status")}
+                </span>
+              )}
             </div>
           </div>
 

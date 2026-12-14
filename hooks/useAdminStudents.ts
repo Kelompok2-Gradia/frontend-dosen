@@ -73,6 +73,11 @@ export function useAdminStudents() {
       setStudents((prev) => [actionState.data!.newStudent as any, ...prev]);
       setIsModalOpen(false);
       setFormData(INITIAL_FORM);
+      setNotification({
+        type: "success",
+        message: actionState.data.message || "Data mahasiswa berhasil ditambahkan!",
+      });
+      fetchStudents();
     }
   }, [actionState]);
 

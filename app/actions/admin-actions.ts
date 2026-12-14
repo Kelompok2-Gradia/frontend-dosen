@@ -100,25 +100,46 @@ export const deleteLecturerByAdminAction = adminActionClient
 export const createStudentByAdminAction = adminActionClient
   .inputSchema(adminStudentSchema)
   .stateAction(async ({ parsedInput, ctx }) => {
-    const response = await fetch(`${BACKEND_API_URL}/admin/students`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${ctx.token}`,
-      },
-      body: JSON.stringify({
-        nim: parsedInput.nim,
-        name: parsedInput.name,
-        email: parsedInput.email,
-        prodi: parsedInput.prodi,
-        status: parsedInput.status,
-      }),
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${BACKEND_API_URL}/admin/students`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${ctx.token}`,
+        },
+        body: JSON.stringify({
+          nim: parsedInput.nim,
+          name: parsedInput.name,
+          email: parsedInput.email,
+          prodi: parsedInput.prodi,
+          status: parsedInput.status,
+        }),
+      });
+    } catch (err: any) {
+      throw new Error(
+        `Tidak dapat terhubung ke server backend (${err?.message || "Network error"}).`
+      );
+    }
 
-    const data = await response.json().catch(() => ({}));
+    const rawText = await response.text().catch(() => "");
+    let data: any = {};
+    try {
+      data = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      data = {};
+    }
 
     if (!response.ok) {
-      throw new Error(data.error || "Gagal menambahkan mahasiswa ke database.");
+      const fieldErrorDetail = data?.fieldErrors
+        ? Object.values(data.fieldErrors).flat().filter(Boolean).join(" ")
+        : "";
+      const errorMessage =
+        data?.error ||
+        data?.message ||
+        fieldErrorDetail ||
+        `Gagal menambahkan mahasiswa ke database (HTTP ${response.status}).`;
+      throw new Error(errorMessage);
     }
 
     revalidatePath("/admin/mahasiswa");
@@ -126,7 +147,7 @@ export const createStudentByAdminAction = adminActionClient
 
     return {
       success: true,
-      message: "Data mahasiswa berhasil ditambahkan!",
+      message: data?.message || "Data mahasiswa berhasil ditambahkan!",
       studentId: data.studentId,
       newStudent: {
         id: data.studentId,
@@ -134,7 +155,7 @@ export const createStudentByAdminAction = adminActionClient
         name: parsedInput.name,
         email: parsedInput.email,
         prodi: parsedInput.prodi,
-        status: parsedInput.status,
+        status: data?.status || parsedInput.status,
         enrolled_classes_count: 0,
       },
     };

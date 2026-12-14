@@ -69,6 +69,8 @@ export function StudentTable({
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                         std.status === "Aktif"
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : std.status === "Nonaktif"
+                          ? "bg-rose-50 text-rose-700 border border-rose-200"
                           : "bg-amber-50 text-amber-700 border border-amber-200"
                       }`}
                     >
